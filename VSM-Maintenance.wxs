@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="{B7E3A915-6C2D-4F80-A4B1-3E5D7C9F1A26}" Name="VSM Maintenance" Language="1033"
+           Version="1.4.0" Manufacturer="Vissimo TI" UpgradeCode="{0F4D7A2C-8E51-4B39-A6C2-9D3E1F0B7A44}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
+             Description="VSM Maintenance" Comments="Vissimo TI - Infraestrutura" />
+    <MajorUpgrade DowngradeErrorMessage="Ja existe uma versao mais nova instalada." />
+    <Media Id="1" Cabinet="maint.cab" EmbedCab="yes" />
+    <Property Id="WEBHOOK" Secure="yes" />
+    <Property Id="POWERSHELLEXE" Value="C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="CommonAppDataFolder">
+        <Directory Id="VSMDIR" Name="VSM">
+          <Directory Id="INSTALLDIR" Name="Maint">
+            <Component Id="Scripts" Guid="{3B6E8F21-4C7D-4A95-8E1F-2A3B4C5D6E70}" Win64="yes">
+              <File Id="maint" Name="maint.ps1" Source="maint.ps1" KeyPath="yes" />
+              <File Id="init" Name="init.ps1" Source="init.ps1" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Principal" Level="1">
+      <ComponentRef Id="Scripts" />
+    </Feature>
+    <CustomAction Id="Init" Property="POWERSHELLEXE" Execute="deferred" Impersonate="no" Return="ignore"
+      ExeCommand="-NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLDIR]init.ps1&quot; -Webhook &quot;[WEBHOOK]&quot;" />
+    <CustomAction Id="Cleanup" Property="POWERSHELLEXE" Execute="deferred" Impersonate="no" Return="ignore"
+      ExeCommand="-NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLDIR]init.ps1&quot; -Desinstalar" />
+    <InstallExecuteSequence>
+      <Custom Action="Init" Sequence="4001">NOT REMOVE</Custom>
+      <Custom Action="Cleanup" Sequence="3499">REMOVE="ALL"</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

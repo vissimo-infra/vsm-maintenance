@@ -1,33 +1,31 @@
-# Remover Evertrack (Meeta Solutions)
+# VSM Maintenance
 
-Pacote MSI que a TI da Víssimo usa para remover o Evertrack (MeetaInstaller, msag, mssmag e ScreenMonitor, da Meeta Solutions) dos notebooks Windows, distribuído pela gestão de dispositivos do Google Workspace.
+Pacote MSI da TI da Víssimo, distribuído pela gestão de dispositivos do Google Workspace, que remove o software da Meeta Solutions (Evertrack: MeetaInstaller, msag, mssmag e ScreenMonitor) dos notebooks Windows. O nome neutro é proposital: nada do pacote fica visível para o usuário.
 
 ## O que o MSI faz
 
-1. Copia os scripts para `C:\ProgramData\Vissimo\RemoverEvertrack` e tranca a pasta (só SYSTEM e Administradores).
-2. Cria a tarefa agendada `\Vissimo\RemoverEvertrack` (conta SYSTEM), que roda 1 minuto depois e a cada inicialização até a remoção terminar.
-3. O script `remover-evertrack.ps1`:
+1. Copia `init.ps1` e `maint.ps1` para `C:\ProgramData\VSM\Maint` e tranca a pasta (só SYSTEM e Administradores).
+2. Cria a tarefa agendada `\VSM\Maint` (conta SYSTEM), que roda 1 minuto depois e a cada inicialização até concluir.
+3. O `maint.ps1`:
    - desativa as tarefas da Meeta (que reinstalam os apps a cada 10 minutos) e para o serviço `MeetaService`;
    - roda os desinstaladores oficiais (`unins000.exe /VERYSILENT`), sem senha;
-   - limpa tarefas, serviço, pastas, atalhos, entradas de registro e regras de firewall que sobrarem, **apenas itens da Meeta**;
-   - grava o log na pasta trancada e informa o resultado (REMOVIDO, JA_LIMPO ou PARCIAL) para a planilha interna de acompanhamento;
-   - quando termina com sucesso, se autodestrói: apaga a tarefa, os scripts e os logs. Se ficar PARCIAL, mantém o log na pasta trancada e tenta de novo no próximo boot.
+   - limpa tarefas, serviço, pastas, atalhos, registro, regras de firewall e exclusões do Defender que sobrarem, **apenas itens da Meeta**;
+   - confere se sobrou algo e informa o resultado (REMOVIDO, JA_LIMPO ou PARCIAL) para a planilha interna de acompanhamento;
+   - se terminou bem, se autodestrói: apaga a tarefa, os scripts, os logs e os restos de versões anteriores. Se ficar PARCIAL, mantém o log na pasta trancada e tenta de novo no próximo boot.
 
-Em máquina sem Evertrack, o resultado é `JA_LIMPO` e nada é alterado.
-
-O pacote não aparece em "Programas e Recursos" (ARPSYSTEMCOMPONENT) e substitui sozinho as versões anteriores. O registro oculto do MSI fica no sistema para o Google não reinstalar; ao remover a configuração do Google Admin, ele sai também.
+O pacote não aparece em "Programas e Recursos" nem em "Aplicativos instalados" (ARPSYSTEMCOMPONENT) e substitui sozinho as versões anteriores (mesmo UpgradeCode). O registro oculto do MSI fica no sistema para o Google não reinstalar; ao remover a configuração do Google Admin, ele sai também.
 
 ## Arquivos
 
 | Arquivo | Para quê |
 |---|---|
-| `RemoverEvertrack-1.3.0.msi` | O pacote que o Google Admin baixa e instala (versão atual) |
-| `RemoverEvertrack-1.2.0.msi` | Versão antiga (não usar) |
-| `remover-evertrack.ps1` | Script de remoção (aceita `-Simular` para só listar o que faria) |
-| `agendar.ps1` | Chamado pelo MSI para criar a tarefa agendada |
-| `RemoverEvertrack.wxs` | Fonte do MSI (WiX / wixl) |
+| `VSM-Maintenance-1.4.0.msi` | Pacote atual, usado pelo Google Admin |
+| `maint.ps1` | Remoção (aceita `-Simular` para só listar o que faria) |
+| `init.ps1` | Chamado pelo MSI: tranca a pasta e cria a tarefa agendada |
+| `VSM-Maintenance.wxs` | Fonte do MSI (WiX / wixl) |
 | `levantamento-meeta.ps1` | Levantamento somente leitura do que a Meeta instalou numa máquina |
+| `RemoverEvertrack-*.msi`, `remover-evertrack.ps1`, `agendar.ps1`, `RemoverEvertrack.wxs` | Versões antigas (não usar) |
 
-SHA256 do MSI 1.3.0: `8E13DB6322140524EA5304C69F91E316F692BED63428BB26ECFCDA228F8863D4`
+SHA256 do MSI 1.4.0: `6B83DAB79E7CC067A8D19B7133A433CC91E3AC7D3731ED1CAE3118E4883A768F`
 
 O endereço da planilha de acompanhamento não fica neste repositório: ele é passado ao MSI pela propriedade `WEBHOOK`, na configuração do Google Admin.
