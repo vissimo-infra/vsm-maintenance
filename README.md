@@ -15,16 +15,19 @@ Pacote MSI que a TI da Víssimo usa para remover o Evertrack (MeetaInstaller, ms
 
 Em máquina sem Evertrack, o resultado é `JA_LIMPO` e nada é alterado.
 
+A partir da 1.2.1 o pacote não aparece em "Programas e Recursos" (ARPSYSTEMCOMPONENT) e substitui sozinho a 1.2.0 onde ela foi instalada.
+
 ## Arquivos
 
 | Arquivo | Para quê |
 |---|---|
-| `RemoverEvertrack-1.2.0.msi` | O pacote que o Google Admin baixa e instala |
+| `RemoverEvertrack-1.2.1.msi` | O pacote que o Google Admin baixa e instala (versão atual) |
+| `RemoverEvertrack-1.2.0.msi` | Versão anterior, aparecia em "Programas e Recursos" (não usar) |
 | `remover-evertrack.ps1` | Script de remoção (aceita `-Simular` para só listar o que faria) |
 | `agendar.ps1` | Chamado pelo MSI para criar a tarefa agendada |
 | `RemoverEvertrack.wxs` | Fonte do MSI (WiX / wixl) |
 | `levantamento-meeta.ps1` | Levantamento somente leitura do que a Meeta instalou numa máquina |
 
-SHA256 do MSI 1.2.0: `8C5EBC2E7FD6963F283A8C719A160E2474BBF62179AE2C552132DF9CA21F514F`
+SHA256 do MSI 1.2.1: `D4257E30B74454B9B2346BFF6EC1F4404BA123A275CBAD8060DF317EB8159E2F`
 
 O endereço da planilha de acompanhamento não fica neste repositório: ele é passado ao MSI pela propriedade `WEBHOOK`, na configuração do Google Admin.

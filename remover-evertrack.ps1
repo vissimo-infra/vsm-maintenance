@@ -24,7 +24,7 @@ param(
     [switch]$Agendado     # rodando pela tarefa agendada do MSI removedor
 )
 
-$Versao = '1.2'
+$Versao = '1.2.1'
 $ErrorActionPreference = 'Continue'
 $PastaLog = Join-Path $env:ProgramData 'RemoverEvertrack'
 New-Item -ItemType Directory -Path $PastaLog -Force | Out-Null

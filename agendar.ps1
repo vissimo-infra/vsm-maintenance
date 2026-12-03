@@ -36,7 +36,7 @@ if ($Webhook -match '^https://') {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $usuario = (Get-CimInstance Win32_ComputerSystem).UserName
-        $corpo = [Text.Encoding]::UTF8.GetBytes((@{ computador = $env:COMPUTERNAME; usuario = "$usuario"; resultado = 'AGENDADO'; versao = '1.2' } | ConvertTo-Json -Compress))
+        $corpo = [Text.Encoding]::UTF8.GetBytes((@{ computador = $env:COMPUTERNAME; usuario = "$usuario"; resultado = 'AGENDADO'; versao = '1.2.1' } | ConvertTo-Json -Compress))
         Invoke-RestMethod -Uri $Webhook -Method Post -Body $corpo -ContentType 'application/json; charset=utf-8' -TimeoutSec 30 | Out-Null
     } catch { "Aviso: nao foi possivel avisar a planilha: $($_.Exception.Message)" }
 }
