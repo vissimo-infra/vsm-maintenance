@@ -3,19 +3,30 @@
   para rodar como SYSTEM um minuto depois e a cada inicializacao, ate concluir. Assim o MSI
   termina na hora e nunca segura o Windows Installer.
   Com -Desinstalar (quando o MSI e removido), apaga a tarefa.
+  Tranca a pasta de trabalho para SYSTEM e Administradores.
 #>
 param([string]$Webhook = '', [switch]$Desinstalar)
 
-$pasta = Split-Path -Parent $MyInvocation.MyCommand.Path
-$log = Join-Path $env:ProgramData 'RemoverEvertrack'
-New-Item -ItemType Directory -Path $log -Force | Out-Null
-Start-Transcript -Path (Join-Path $log 'agendamento.log') -Append | Out-Null
+$pasta = Split-Path -Parent $MyInvocation.MyCommand.Path   # C:\ProgramData\Vissimo\RemoverEvertrack
 
 if ($Desinstalar) {
     Unregister-ScheduledTask -TaskName 'RemoverEvertrack' -TaskPath '\Vissimo\' -Confirm:$false -ErrorAction SilentlyContinue
-    Stop-Transcript | Out-Null
     exit 0
 }
+
+# Tranca a pasta: so SYSTEM e Administradores (por SID, vale em Windows em portugues ou ingles).
+# Usuario comum nao consegue abrir nem ver o conteudo, mesmo mostrando arquivos ocultos.
+try {
+    $acl = New-Object System.Security.AccessControl.DirectorySecurity
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($sid in 'S-1-5-18', 'S-1-5-32-544') {
+        $conta = (New-Object System.Security.Principal.SecurityIdentifier $sid)
+        $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($conta, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+    }
+    Set-Acl -Path $pasta -AclObject $acl
+} catch { }
+
+Start-Transcript -Path (Join-Path $pasta 'agendamento.log') -Append | Out-Null
 
 $arg = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Agendado' -f (Join-Path $pasta 'remover-evertrack.ps1')
 if ($Webhook -match '^https://') { $arg += ' -WebhookUrl "{0}"' -f $Webhook }
@@ -36,7 +47,7 @@ if ($Webhook -match '^https://') {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $usuario = (Get-CimInstance Win32_ComputerSystem).UserName
-        $corpo = [Text.Encoding]::UTF8.GetBytes((@{ computador = $env:COMPUTERNAME; usuario = "$usuario"; resultado = 'AGENDADO'; versao = '1.2.1' } | ConvertTo-Json -Compress))
+        $corpo = [Text.Encoding]::UTF8.GetBytes((@{ computador = $env:COMPUTERNAME; usuario = "$usuario"; resultado = 'AGENDADO'; versao = '1.3.0' } | ConvertTo-Json -Compress))
         Invoke-RestMethod -Uri $Webhook -Method Post -Body $corpo -ContentType 'application/json; charset=utf-8' -TimeoutSec 30 | Out-Null
     } catch { "Aviso: nao foi possivel avisar a planilha: $($_.Exception.Message)" }
 }

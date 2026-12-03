@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="{A41C6E2F-93B7-4D58-8E0A-6F1B2C3D4E52}" Name="Remover Evertrack" Language="1033"
-           Version="1.2.1" Manufacturer="Vissimo TI" UpgradeCode="{0F4D7A2C-8E51-4B39-A6C2-9D3E1F0B7A44}">
+  <Product Id="{5C8D2E7A-1F49-4B63-9A0E-7D2C4B6F8A13}" Name="Remover Evertrack" Language="1033"
+           Version="1.3.0" Manufacturer="Vissimo TI" UpgradeCode="{0F4D7A2C-8E51-4B39-A6C2-9D3E1F0B7A44}">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"
              Description="Remove o Evertrack/Meeta Solutions" Comments="Vissimo TI - Infraestrutura" />
     <MajorUpgrade DowngradeErrorMessage="Ja existe uma versao mais nova do Remover Evertrack." />
@@ -12,7 +12,7 @@
     <Property Id="ARPSYSTEMCOMPONENT" Value="1" />
     <Property Id="ARPNOREPAIR" Value="1" />
     <Directory Id="TARGETDIR" Name="SourceDir">
-      <Directory Id="ProgramFiles64Folder">
+      <Directory Id="CommonAppDataFolder">
         <Directory Id="VISSIMO" Name="Vissimo">
           <Directory Id="INSTALLDIR" Name="RemoverEvertrack">
             <Component Id="Scripts" Guid="{3B6E8F21-4C7D-4A95-8E1F-2A3B4C5D6E70}" Win64="yes">

@@ -1,6 +1,6 @@
 ﻿<#
   Remover Evertrack / Meeta Solutions (MeetaInstaller, msag, mssmag, ScreenMonitor)
-  Versao 1.2
+  Versao 1.3.0
 
   O que faz, nesta ordem:
     1. Desativa as tarefas agendadas da Meeta (para nada se reinstalar no meio do caminho)
@@ -24,9 +24,9 @@ param(
     [switch]$Agendado     # rodando pela tarefa agendada do MSI removedor
 )
 
-$Versao = '1.2.1'
+$Versao = '1.3.0'
 $ErrorActionPreference = 'Continue'
-$PastaLog = Join-Path $env:ProgramData 'RemoverEvertrack'
+$PastaLog = Join-Path $env:ProgramData 'Vissimo\RemoverEvertrack'   # pasta trancada (SYSTEM e Administradores)
 New-Item -ItemType Directory -Path $PastaLog -Force | Out-Null
 $ArquivoLog = Join-Path $PastaLog ('remocao_{0}.log' -f (Get-Date -Format 'yyyy-MM-dd_HHmmss'))
 $Inicio = Get-Date
@@ -279,10 +279,21 @@ $relatorio | ConvertTo-Json | Set-Content (Join-Path $PastaLog 'resultado.json')
 
 Enviar-Status $relatorio
 
-# Pela tarefa agendada: se terminou bem, a tarefa se remove; se ficou PARCIAL, tenta de novo no proximo boot
+# Pela tarefa agendada: se terminou bem, se autodestroi (tarefa, scripts e logs).
+# Se ficou PARCIAL, mantem os logs na pasta trancada e tenta de novo no proximo boot.
 if ($Agendado -and $resultado -ne 'PARCIAL') {
     Unregister-ScheduledTask -TaskName 'RemoverEvertrack' -TaskPath '\Vissimo\' -Confirm:$false -ErrorAction SilentlyContinue
-    Log 'Tarefa agendada do removedor encerrada'
+    try {   # pasta \Vissimo do Agendador, se ficou vazia
+        $agenda = New-Object -ComObject Schedule.Service; $agenda.Connect()
+        $raiz = $agenda.GetFolder('\')
+        if (@($raiz.GetFolder('\Vissimo').GetTasks(1)).Count -eq 0) { $raiz.DeleteFolder('Vissimo', 0) }
+    } catch { }
+    $pastaScripts = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $apagar = @($pastaScripts, $PastaLog, (Join-Path $env:ProgramData 'RemoverEvertrack')) | Select-Object -Unique
+    foreach ($p in $apagar) { if ($p -and (Test-Path $p)) { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue } }
+    $vissimo = Join-Path $env:ProgramData 'Vissimo'
+    if ((Test-Path $vissimo) -and -not (Get-ChildItem $vissimo -Force -ErrorAction SilentlyContinue)) { Remove-Item $vissimo -Force -ErrorAction SilentlyContinue }
+    exit 0
 }
 
 Log "Log completo: $ArquivoLog"
